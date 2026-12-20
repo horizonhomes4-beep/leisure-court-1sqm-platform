@@ -2,19 +2,19 @@
 <div id="login" class="w" style="max-width:420px;margin-top:60px" hidden><div class="panel"><h2>Admin sign in</h2><form id="lf"><label for="e">Email</label><input id="e" type="email" required autocomplete="username"><label for="p">Password</label><input id="p" type="password" required autocomplete="current-password"><p><button class="btn">Sign in</button></p><p class="msg err" id="le"></p></form></div></div>
 <div id="app" hidden><div class="bar"><div class="w"><b class="grow">Site settings</b><span class="msg" id="st"></span><a class="btn sec" href="index.html" target="_blank" rel="noopener">View site</a><button class="btn" id="save">Save changes</button><button class="btn sec" id="out">Sign out</button></div></div><div class="w" id="form"></div></div>
 <script type="module">
-import {auth,db,storage,loadContent,saveContent,safe} from './shared.js';
+import {auth,db,loadContent,saveContent,resolveImg,uploadImg} from './shared.js';
 import {signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const $=i=>document.getElementById(i);let D;
 const G=[['Branding',[['siteName','Site name'],['logoUrl','Logo (paste a link or upload)','img'],['tagline','Tagline'],['colorPrimary','Main colour','color'],['colorAccent','Accent colour','color']]],
 ['Home page',[['heroTitle','Headline'],['heroText','Intro text','area'],['heroImage','Hero image','img']]],
 ['About page',[['aboutTitle','Title'],['aboutText','Text','area'],['aboutImage','Image','img']]],
 ['Contact and footer',[['contactEmail','Email'],['contactPhone','Phone'],['whatsapp','WhatsApp number'],['contactAddress','Address','area'],['footerText','Footer text']]]];
 const mk=(t,p={},c)=>Object.assign(document.createElement(t),p,c&&{className:c});
-function img(v,set){const w=mk('div',{},'img'),pv=mk('img',{src:safe(v),alt:''}),i=mk('input',{value:v||'',placeholder:'https://… image link'}),f=mk('input',{type:'file',accept:'image/*'}),s=mk('small',{},'msg');
- i.oninput=()=>{set(i.value);pv.src=safe(i.value)};
- f.onchange=async()=>{const x=f.files[0];if(!x)return;s.textContent='Uploading…';try{const r=ref(storage,'site/'+Date.now()+'-'+x.name.replace(/[^\w.-]/g,'_'));await uploadBytes(r,x);const u=await getDownloadURL(r);i.value=u;pv.src=u;set(u);s.textContent='Uploaded. Remember to save.'}catch(e){s.textContent='Upload failed: '+e.message;s.className='msg err'}};
+function img(v,set){const w=mk('div',{},'img'),pv=mk('img',{alt:''}),i=mk('input',{value:v||'',placeholder:'https://… image link, or upload below'}),f=mk('input',{type:'file',accept:'image/*'}),s=mk('small',{},'msg');
+ const show=async u=>{pv.src=await resolveImg(u)};show(v);
+ i.oninput=()=>{set(i.value);show(i.value)};
+ f.onchange=async()=>{const x=f.files[0];if(!x)return;s.className='msg';s.textContent='Compressing and uploading…';try{const u=await uploadImg(x);i.value=u;set(u);show(u);s.textContent='Uploaded. Remember to save.'}catch(e){s.textContent='Upload failed: '+e.message;s.className='msg err'}};
  w.append(pv,i,f,s);return w}
 function fld(lab,val,set,type){const w=mk('div');w.append(mk('label',{textContent:lab}));
  if(type==='img')w.append(img(val,set));else{const i=mk(type==='area'?'textarea':'input',{value:val||''});if(type==='color')i.type='color';i.oninput=()=>set(i.value);w.append(i)}return w}
