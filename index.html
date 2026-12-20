@@ -7,14 +7,14 @@
 <section id="contact"><div class="w"><h2>Contact us</h2><p id="ct" style="white-space:pre-line"></p></div></section></main>
 <footer><div class="w" id="ft"></div></footer>
 <script type="module">
-import {loadContent,safe} from './shared.js';
+import {loadContent,safe,resolveImg} from './shared.js';
 const $=i=>document.getElementById(i),D=await loadContent();
 const r=document.documentElement.style;r.setProperty('--p',D.colorPrimary);r.setProperty('--a',D.colorAccent);
 document.title=D.siteName;$('name').textContent=D.siteName;
-const im=(id,u)=>{const e=$(id),s=safe(u);if(s){e.src=s;e.hidden=false}};im('logo',D.logoUrl);im('hi',D.heroImage);im('ai',D.aboutImage);
+const im=async(id,u)=>{const s=await resolveImg(u);if(s){const e=$(id);e.src=s;e.hidden=false}};im('logo',D.logoUrl);im('hi',D.heroImage);im('ai',D.aboutImage);
 $('ht').textContent=D.heroTitle;$('hx').textContent=D.heroText;$('at').textContent=D.aboutTitle;$('ax').textContent=D.aboutText;$('ft').textContent=D.footerText;
 const mk=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;if(p)e.textContent=p;return e};
-(D.estates||[]).forEach(s=>{const c=mk('div','card');if(safe(s.image)){const i=mk('img');i.src=safe(s.image);i.alt=s.name;c.append(i)}const b=mk('div');b.append(mk('h3','',s.name),mk('div','mut',s.location),mk('p','',s.desc),mk('b','',s.price));c.append(b);$('el').append(c)});
-if(!(D.gallery||[]).filter(safe).length){$('gallery').remove();$('ng').remove()}else D.gallery.filter(safe).forEach(u=>{const c=mk('div','card'),i=mk('img');i.src=u;i.alt='';i.loading='lazy';c.append(i);$('gl').append(c)});
+(D.estates||[]).forEach(s=>{const c=mk('div','card');if(safe(s.image)){const i=mk('img');resolveImg(s.image).then(x=>i.src=x);i.alt=s.name;c.append(i)}const b=mk('div');b.append(mk('h3','',s.name),mk('div','mut',s.location),mk('p','',s.desc),mk('b','',s.price));c.append(b);$('el').append(c)});
+if(!(D.gallery||[]).filter(safe).length){$('gallery').remove();$('ng').remove()}else D.gallery.filter(safe).forEach(u=>{const c=mk('div','card'),i=mk('img');resolveImg(u).then(x=>i.src=x);i.alt='';i.loading='lazy';c.append(i);$('gl').append(c)});
 const L=[D.contactEmail&&'Email: '+D.contactEmail,D.contactPhone&&'Phone: '+D.contactPhone,D.whatsapp&&'WhatsApp: '+D.whatsapp,D.contactAddress].filter(Boolean);$('ct').textContent=L.join('\n')||'Contact details will appear here.';
 </script></body></html>
